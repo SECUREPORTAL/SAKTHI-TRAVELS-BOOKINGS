@@ -7536,4 +7536,278 @@ if (pending) setTimeout(() => acPdf(), 400);
   window.renderMasterDrivers = function () { renderDrivers.apply(this, arguments); fillDrivers(); };
 })();
 </script>
+<!-- ============================================================
+  SAKTHI TRAVELS — CLOSE DUTY PAGE (reference-style dialog)
+  INSTALL: paste this ENTIRE block just before the LAST </html>,
+  after ALL other scripts (it must be the last block).
+  Works with or without the earlier "close-duty-addon" block.
+  Reuses your existing fields, calculations, Drive upload and CLOSE DUTY logic.
+============================================================ -->
+<style>
+  /* old form, old open button and earlier console are replaced by this page */
+  #billingFormCard,#openBillingBtn,.dc{display:none!important}
+
+  .cd-ov{display:none;position:fixed;inset:0;z-index:1050;background:rgba(15,30,55,.55);overflow-y:auto;padding:24px 12px;justify-content:center;align-items:flex-start}
+  .cd-ov.on{display:flex}
+  .cd-md{background:#fff;width:100%;max-width:780px;border-radius:4px;box-shadow:0 20px 60px rgba(7,42,82,.4);padding:26px 30px 24px;
+    font-family:'Lato','Segoe UI',Arial,sans-serif;color:#262f3d}
+  .cd-head h2{font-size:26px;font-weight:400;color:#262f3d;margin-bottom:6px}
+  .cd-head p{font-size:14px;color:#4b5563;margin-bottom:16px}
+
+  .cd-info{width:100%;border-collapse:collapse;margin-bottom:10px}
+  .cd-info td{border:1px solid #cfd5df;padding:10px 12px;font-size:14px;vertical-align:top;white-space:normal}
+  .cd-info td.k{font-weight:800;width:110px;background:#fafbfc}
+  .cd-info small{display:block;font-style:italic;font-size:12px;color:#4b5563;margin-top:3px}
+  .cd-link{display:inline-block;font-size:14px;color:#1976d2;cursor:pointer;margin:4px 0 12px}
+  .cd-link:hover{text-decoration:underline}
+  .cd-rem{background:#fffbeb;border:1px solid #fde68a;border-radius:4px;padding:9px 12px;font-size:13.5px;margin-bottom:12px}
+
+  .cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;margin-bottom:18px}
+  .cd-f{min-width:0}
+  .cd-f label{display:block;font-size:14px;font-weight:400;color:#262f3d;margin:0 0 2px;text-transform:none;letter-spacing:0}
+  .cd-f label b{color:#d32f2f;font-weight:400}
+  .cd-f input,.cd-f select{width:100%;padding:12px 0 8px;border:0;border-bottom:1px solid #c5ccd8;border-radius:0;background:transparent;
+    font:400 17px 'Lato','Segoe UI',sans-serif;color:#262f3d;outline:none;min-height:42px}
+  .cd-f input:focus,.cd-f select:focus{border-bottom:2px solid #1976d2;padding-bottom:7px}
+  .cd-f input[readonly]{color:#6b7280}
+  .cd-f.full{grid-column:1/-1}
+  .cd-price{display:flex;align-items:flex-end;gap:14px}
+  .cd-price .cd-f{flex:1}
+  .cd-gp{background:#fff;border:0;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.25);padding:11px 22px;font:600 13.5px 'Lato',sans-serif;
+    letter-spacing:.6px;text-transform:uppercase;color:#262f3d;cursor:pointer;margin-bottom:4px}
+  .cd-gp:hover{background:#f3f6fb}
+  .cd-hint{grid-column:1/-1;color:#d32f2f;font-size:13px;font-weight:700;display:none;margin-top:-8px}
+
+  .cd-calc{width:100%;border-collapse:collapse;margin:4px 0 20px}
+  .cd-calc th,.cd-calc td{border:1px solid #cfd5df;padding:9px 10px;text-align:left;font-size:14px}
+  .cd-calc th{font-weight:800;background:#fafbfc}
+  .cd-calc td:last-child{font-weight:800}
+
+  .cd-sh{font-size:14px;font-weight:800;margin:6px 0 4px}
+  .cd-items{border-top:1px solid #dfe4ec}
+  .cd-ih,.cd-item{display:grid;grid-template-columns:1fr 1fr 1.2fr 34px;gap:16px;align-items:center}
+  .cd-file{display:inline-block;cursor:pointer;margin:0;max-width:100%}
+  .cd-file span{display:block;background:#fff;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.25);padding:9px 14px;font:600 12.5px 'Lato',sans-serif;
+    letter-spacing:.5px;text-transform:uppercase;color:#262f3d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+  .cd-file span.has{color:#1976d2;text-transform:none}
+  .cd-file span.done{color:#2e7d32;text-transform:none}
+  .cd-advrow{display:flex;align-items:flex-end;gap:12px}
+  .cd-advrow .cd-f{flex:1;max-width:320px}
+  .cd-ih{padding:10px 0;font-weight:800;font-size:14px;border-bottom:1px solid #dfe4ec}
+  .cd-item{padding:4px 0;border-bottom:1px solid #eef1f6}
+  .cd-item select,.cd-item input{width:100%;border:0;border-bottom:1px solid #c5ccd8;padding:11px 0 7px;font:400 17px 'Lato',sans-serif;background:transparent;outline:none;border-radius:0}
+  .cd-item select:focus,.cd-item input:focus{border-bottom:2px solid #1976d2}
+  .cd-x{background:none;border:0;font-size:20px;color:#444;cursor:pointer}
+  .cd-x:hover{color:#d32f2f}
+  .cd-add{margin:16px 0 22px;background:#1976d2;color:#fff;border:0;border-radius:3px;padding:9px 18px;font:700 13px 'Lato',sans-serif;
+    letter-spacing:.5px;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+  .cd-add:hover{background:#1565c0}
+
+  .cd-slip{margin-bottom:18px}
+  .cd-slip label{font-size:14px;color:#262f3d;margin-bottom:8px}
+  .cd-slip input[type=file]{border:0;min-height:0;padding:4px 0;font-size:14px;width:auto;max-width:100%}
+  .cd-slip .btn{margin-top:8px;margin-right:6px}
+
+  .cd-tot{display:flex;justify-content:flex-end;gap:28px;flex-wrap:wrap;padding:12px 0 4px;border-top:1px solid #dfe4ec;margin-top:6px}
+  .cd-tot div{text-align:right;font-size:13px;color:#4b5563}
+  .cd-tot b{display:block;font-size:20px;color:#262f3d;font-variant-numeric:tabular-nums}
+  .cd-tot .due b{color:#d32f2f}
+
+  .cd-foot{display:flex;justify-content:flex-end;gap:12px;margin-top:18px}
+  .cd-foot button{border:0;border-radius:3px;padding:12px 26px;font:700 14px 'Lato',sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;
+    box-shadow:0 2px 5px rgba(0,0,0,.25)}
+  .cd-red{background:#e53935;color:#fff}.cd-red:hover{background:#d32f2f}
+  .cd-blue{background:#1976d2;color:#fff}.cd-blue:hover{background:#1565c0}
+  .cd-blue:disabled{opacity:.6;cursor:wait}
+
+  @media(max-width:620px){.cd-md{padding:18px 16px}.cd-grid{grid-template-columns:1fr;gap:14px}.cd-calc{font-size:12px}.cd-calc th,.cd-calc td{padding:6px 5px;font-size:12px}
+    .cd-ih,.cd-item{grid-template-columns:1fr 1fr 1fr 24px;gap:8px}}
+</style>
+
+<script>
+(function () {
+  if (document.getElementById('cdOv')) return;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const val = id => parseFloat($(id)?.value) || 0;
+  const rs = v => '₹ ' + (Math.round(v * 100) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dmy = d => d ? String(d).split('-').reverse().join('/') : '';
+  const hm = h => { h = parseFloat(h) || 0; const t = Math.round(h * 60); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  const cur = () => (typeof editingIndex !== 'undefined' && editingIndex) ? entries.find(e => e._id === editingIndex) : null;
+
+  // ---------- page shell ----------
+  const ov = document.createElement('div');
+  ov.id = 'cdOv'; ov.className = 'cd-ov';
+  ov.innerHTML = `<div class="cd-md">
+    <div class="cd-head"><h2 id="cdTitle">Close Duty</h2><p>Enter the readings from the duty slip. Charges are calculated automatically.</p></div>
+
+    <div class="cd-grid" id="cdG0"></div>
+    <table class="cd-info">
+      <tr><td class="k">Customer</td><td colspan="3" id="cdCust"></td></tr>
+      <tr><td class="k">Vehicle</td><td id="cdVeh"></td><td class="k">Driver</td><td id="cdDrv"></td></tr>
+      <tr><td class="k">Price</td><td id="cdPrice"></td><td class="k">Passenger</td><td id="cdPax"></td></tr>
+    </table>
+    <a class="cd-link" id="cdRemLink">Show remarks</a>
+    <div class="cd-rem" id="cdRem" hidden></div>
+
+    <div class="cd-grid" id="cdG1"><div class="cd-hint" id="cdKmHint">End KM is lower than Start KM. Please check the readings.</div></div>
+    <div class="cd-grid" id="cdG2"></div>
+
+    <table class="cd-calc"><tr><th>T.Time</th><th>Ex.Time</th><th>Ex.Time Cost</th><th>T.KM</th><th>Ex.KM</th><th>Ex.KM Cost</th><th>Sub Total</th></tr>
+      <tr><td id="c1"></td><td id="c2"></td><td id="c3"></td><td id="c4"></td><td id="c5"></td><td id="c6"></td><td id="c7"></td></tr></table>
+
+    <div class="cd-sh">Billing Items:</div>
+    <div class="cd-items"><div class="cd-ih"><span>Item</span><span>Amount</span><span>File</span><span></span></div><div id="cdRows"></div></div>
+    <button type="button" class="cd-add" id="cdAdd">Add another item</button>
+
+    <div class="cd-slip" id="cdSlip"></div>
+    <div class="cd-grid" id="cdG3"></div>
+
+    <div class="cd-tot"><div>Total amount<b id="tTot">₹ 0.00</b></div><div>Advance received<b id="tAdv">₹ 0.00</b></div><div class="due">Balance due<b id="tBal">₹ 0.00</b></div></div>
+    <div class="cd-foot"><button type="button" class="cd-red" id="cdClose">Close</button><button type="button" class="cd-blue" id="cdGo">Close duty</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+
+  // ---------- reuse the existing fields (IDs and logic stay as they are) ----------
+  const field = (id, label, star) => {
+    const w = $(id).parentElement;
+    w.className = 'cd-f'; w.removeAttribute('style');
+    const l = w.querySelector('label'); if (l) l.innerHTML = label + (star ? ' <b>*</b>' : '');
+    return w;
+  };
+  const dateBox = (id, label) => { const d = document.createElement('div'); d.className = 'cd-f';
+    d.innerHTML = `<label>${label} <b>*</b></label><input id="${id}" readonly>`; return d; };
+
+  $('cdG1').append(
+    dateBox('cdSD', 'Duty Start Date'), field('startTime', 'Duty Start Time', 1),
+    dateBox('cdED', 'Duty End Date'), field('endTime', 'Duty End Time', 1),
+    field('startKm', 'Duty Start Km', 1), field('endKm', 'Duty End Km', 1));
+
+  const price = document.createElement('div'); price.className = 'cd-price';
+  price.append(field('basefare', 'Price'));
+  const gp = document.createElement('button'); gp.type = 'button'; gp.className = 'cd-gp'; gp.textContent = 'Get price';
+  gp.onclick = () => { if (!$('packageType').value) return alert('Select a duty type first.'); setPackageRates(); };
+  price.append(gp);
+  $('cdG2').append(field('packageType', 'Duty Type', 1), price, field('extrakmrs', 'Per Extra KM Rate'), field('extrahrsrs', 'Per Extra Hr Rate'));
+
+  const slip = field('image', 'Scanned Duty Slip'); slip.className = 'cd-slip'; $('cdSlip').replaceWith(slip);
+  const rem = field('dispached', 'Remarks'); rem.classList.add('full');
+  $('cdG0').append(field('invoiceNo', 'Invoice No'));   // Bill To and Billed stay hidden; set automatically on Close duty
+
+  // Advance: shown only when "Add advance" is pressed
+  const advW = field('advance', 'Advance Received (₹)');
+  const advRow = document.createElement('div'); advRow.className = 'cd-f full cd-advrow';
+  const advBtn = document.createElement('button'); advBtn.type = 'button'; advBtn.className = 'cd-add'; advBtn.style.margin = '0'; advBtn.textContent = 'Add advance';
+  const advX = document.createElement('button'); advX.type = 'button'; advX.className = 'cd-x'; advX.title = 'Remove advance'; advX.textContent = '×';
+  advRow.append(advBtn, advW, advX);
+  function showAdv(on) {
+    advBtn.style.display = on ? 'none' : ''; advW.style.display = on ? '' : 'none'; advX.style.display = on ? '' : 'none';
+    if (!on) $('advance').value = '';
+  }
+  advBtn.onclick = () => { showAdv(true); $('advance').focus(); };
+  advX.onclick = () => showAdv(false);
+  $('cdG3').append(advRow, rem);
+
+  // ---------- billing items (Parking / Toll feed the existing fields) ----------
+  const ITEMS = ['Parking', 'Toll'];
+  function row(item, amt) {
+    const d = document.createElement('div'); d.className = 'cd-item';
+    d.innerHTML = `<select>${ITEMS.map(i => `<option ${i === item ? 'selected' : ''}>${i}</option>`).join('')}</select>
+      <input type="number" min="0" placeholder="Amount" value="${amt || ''}">
+      <label class="cd-file"><input type="file" hidden accept="image/*,application/pdf"><span>Choose file</span></label>
+      <button type="button" class="cd-x" title="Remove">×</button>`;
+    const fi = d.querySelector('input[type=file]'), fs = d.querySelector('.cd-file span');
+    fi.onchange = () => { const f = fi.files[0]; fs.textContent = f ? f.name : 'Choose file'; fs.className = f ? 'has' : ''; };
+    d.oninput = d.onchange = sync;
+    d.querySelector('.cd-x').onclick = () => { d.remove(); sync(); };
+    $('cdRows').appendChild(d);
+  }
+  function sync() {
+    let p = 0, t = 0;
+    $('cdRows').querySelectorAll('.cd-item').forEach(r => {
+      const a = parseFloat(r.querySelector('input').value) || 0;
+      if (r.querySelector('select').value === 'Toll') t += a; else p += a;
+    });
+    $('parking').value = p || ''; $('toll').value = t || '';
+    calculateAmount();
+  }
+  function buildRows() {
+    $('cdRows').innerHTML = '';
+    if (val('parking') > 0) row('Parking', val('parking'));
+    if (val('toll') > 0) row('Toll', val('toll'));
+    if (!$('cdRows').children.length) row('Parking', '');
+  }
+  $('cdAdd').onclick = () => row('Parking', '');
+
+  // ---------- open / close ----------
+  function fillInfo(e) {
+    $('cdTitle').textContent = 'Close Duty - #' + (e.bookingId || '');
+    $('cdCust').textContent = e.billto || '';
+    $('cdVeh').innerHTML = `${esc(e.vehicleNo)}<small>${esc(e.vehicletype)}</small>`;
+    $('cdDrv').textContent = e.driver || '';
+    $('cdPax').textContent = `${e.name || ''}${e.mobile ? ' (' + e.mobile + ')' : ''}`;
+    $('cdSD').value = dmy(e.fromdate); $('cdED').value = dmy(e.todate || e.fromdate);
+    $('cdRem').textContent = e.remark || 'No remarks on this booking.'; $('cdRem').hidden = true; $('cdRemLink').textContent = 'Show remarks';
+  }
+  function openCD() {
+    const e = cur();
+    if (!e) { showToast('Select a duty from the list first'); return; }
+    fillInfo(e); buildRows(); showAdv(val('advance') > 0); update();
+    ov.classList.add('on'); document.body.style.overflow = 'hidden'; ov.scrollTop = 0;
+  }
+  function closeCD() { ov.classList.remove('on'); document.body.style.overflow = ''; }
+  window.toggleBillingForm = show => show ? openCD() : closeCD();
+
+  $('cdRemLink').onclick = () => { $('cdRem').hidden = !$('cdRem').hidden; $('cdRemLink').textContent = $('cdRem').hidden ? 'Show remarks' : 'Hide remarks'; };
+  $('cdClose').onclick = () => { closeCD(); clearBillingForm(); };
+  const DRIVE_URL = 'https://script.google.com/macros/s/AKfycbwNnVZNhOg_fG1ctWSvRndc7AmEVCFrUFtCOYWqVhp4_bhEozeJfa_WiBWXKEzTgTKGNA/exec';
+  const b64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = () => rej(new Error('Could not read ' + f.name)); r.readAsDataURL(f); });
+
+  // Upload each item's file to Drive and attach it to the booking (already-uploaded rows are skipped)
+  async function uploadItemFiles(e) {
+    const rows = [...$('cdRows').querySelectorAll('.cd-item')].filter(r => r.querySelector('input[type=file]').files[0] && !r.dataset.up);
+    for (const r of rows) {
+      const f = r.querySelector('input[type=file]').files[0], item = r.querySelector('select').value;
+      if (f.size > 10 * 1048576) throw new Error(f.name + ' is larger than 10 MB.');
+      const res = await fetch(DRIVE_URL, { method: 'POST', body: JSON.stringify({ name: f.name, mimeType: f.type, bookingId: e.bookingId, data: await b64(f) }) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error);
+      await db.collection('entries').doc(e._id).update({ files: firebase.firestore.FieldValue.arrayUnion(
+        { id: out.id, url: out.url, name: item + ' - ' + f.name, at: new Date().toISOString() }) });
+      r.dataset.up = 1;
+      const s = r.querySelector('.cd-file span'); s.textContent = 'Uploaded ✓'; s.className = 'done';
+    }
+  }
+
+  $('cdGo').onclick = async function () {
+    const e = cur(); if (!e) return;
+    if (val('startKm') && val('endKm') && val('endKm') < val('startKm')) return alert('End KM is less than Start KM.');
+    this.disabled = true;
+    try {
+      $('status').value = 'company';   // Bill To: applied automatically
+      $('demo').value = 'Billed';      // Billed: applied automatically
+      showLoading(true);
+      try { await uploadItemFiles(e); }
+      catch (err) { showLoading(false); return alert('Could not upload a file: ' + err.message); }
+      showLoading(false);
+      await closeDuty();
+      if (!cur()) closeCD();           // closes only when the duty was saved
+    } finally { showLoading(false); this.disabled = false; }
+  };
+
+  // ---------- live numbers ----------
+  function update() {
+    if (!ov.classList.contains('on')) return;
+    const sub = val('basefare') + val('extrakmamount') + val('extrahrsamount');
+    $('c1').textContent = hm($('totalhrs').value); $('c2').textContent = hm($('extrahrs').value);
+    $('c3').textContent = val('extrahrsamount').toFixed(2); $('c4').textContent = $('totalkm').value || 0;
+    $('c5').textContent = $('extrakm').value || 0; $('c6').textContent = val('extrakmamount').toFixed(2); $('c7').textContent = rs(sub);
+    const total = val('amount') || (sub + val('parking') + val('toll')), adv = val('advance');
+    $('cdPrice').textContent = rs(total);
+    $('tTot').textContent = rs(total); $('tAdv').textContent = rs(adv); $('tBal').textContent = rs(total - adv);
+    $('cdKmHint').style.display = (val('startKm') && val('endKm') && val('endKm') < val('startKm')) ? 'block' : 'none';
+  }
+  setInterval(update, 300);
+})();
+</script>
 </html>
